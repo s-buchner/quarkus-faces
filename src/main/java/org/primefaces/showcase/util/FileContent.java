@@ -1,7 +1,7 @@
 /*
  * The MIT License
  *
- * Copyright (c) 2009-2021 PrimeTek
+ * Copyright (c) 2009-2026 PrimeFaces
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,32 +23,18 @@
  */
 package org.primefaces.showcase.util;
 
-import java.io.Serial;
+import io.quarkus.runtime.annotations.RegisterForReflection;
+
 import java.io.Serializable;
 import java.util.Objects;
 import java.util.Set;
 
-import io.quarkus.runtime.annotations.RegisterForReflection;
-
-/**
- * FileContentMarkerUtil
- *
- * @author Sébastien Lepage / last modified by $Author$
- * @version $Revision$
- * @since 6.3
- */
-@RegisterForReflection
+@RegisterForReflection(serialization = true)
 public class FileContent implements Serializable {
 
-    @Serial
-    private static final long serialVersionUID = 1L;
-
     private final String title;
-
     private final String value;
-
     private final String type;
-
     private final Set<FileContent> attached;
 
     public FileContent(String title, String value, String type, Set<FileContent> attached) {

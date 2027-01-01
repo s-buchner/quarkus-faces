@@ -1,7 +1,7 @@
 /*
  * The MIT License
  *
- * Copyright (c) 2009-2024 PrimeTek Informatics
+ * Copyright (c) 2009-2026 PrimeFaces
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -23,11 +23,12 @@
  */
 package org.primefaces.showcase.domain;
 
-import java.util.Random;
-
 import io.quarkus.runtime.annotations.RegisterForReflection;
 
-@RegisterForReflection
+import java.util.Locale;
+import java.util.Random;
+
+@RegisterForReflection(serialization = true)
 public enum CustomerStatus {
     QUALIFIED,
     UNQUALIFIED,
@@ -41,7 +42,8 @@ public enum CustomerStatus {
         return values()[random.nextInt(values().length)];
     }
 
+    // Quarkus: EL can't call the inherited Enum.name() in a native image, so pages use #{status.statusName}
     public String getStatusName() {
-        return name();
+        return name().toLowerCase(Locale.ROOT);
     }
 }

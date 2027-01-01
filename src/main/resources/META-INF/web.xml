@@ -29,6 +29,10 @@
         <param-name>jakarta.faces.INTERPRET_EMPTY_STRING_SUBMITTED_VALUES_AS_NULL</param-name>
         <param-value>true</param-value>
     </context-param>
+    <!--
+        Not jakarta.faces.AUTOMATIC_EXTENSIONLESS_MAPPING like the PrimeFaces showcase: on Quarkus the view walk of
+        MyFaces stops part way, so only some views get their extensionless mapping. The pages use .xhtml URLs.
+    -->
 
     <context-param>
         <param-name>primefaces.PRIVATE_CAPTCHA_KEY</param-name>
@@ -44,11 +48,21 @@
     </context-param>
     <context-param>
         <param-name>primefaces.THEME</param-name>
-        <param-value>#{app.theme}</param-value>
+        <!-- Lara with a blue primary color (_quarkus.scss) as the Quarkus look -->
+        <param-value>lara</param-value>
     </context-param>
     <context-param>
         <param-name>primefaces.DIR</param-name>
-        <param-value>#{app.locale.rtl ? 'rtl' : 'ltr'}</param-value>
+        <param-value>#{app.localeDir}</param-value>
+    </context-param>
+    <!-- preset and direction of the theme configurator (cookies), its other settings before the first paint -->
+    <context-param>
+        <param-name>primefaces.THEME_CONFIGURATOR</param-name>
+        <param-value>true</param-value>
+    </context-param>
+    <context-param>
+        <param-name>primefaces.FLEX</param-name>
+        <param-value>false</param-value>
     </context-param>
     <context-param>
         <param-name>primefaces.MOVE_SCRIPTS_TO_BOTTOM</param-name>
@@ -113,7 +127,22 @@
         <param-value>false</param-value>
     </context-param>
 
+    <!--
+        Resources are cached by the browser for 1 year instead of the default 7 days: every resource URL carries a
+        version (v= of PrimeFaces, the timestamp of the OmniFaces combined resources, the version folder of the mvnpm
+        libraries, and for the others the start time that the VersionedResourceHandler appends, see ResourceVersion),
+        so a deploy changes the URLs and nothing stale is served.
+    -->
+    <context-param>
+        <param-name>org.apache.myfaces.RESOURCE_MAX_TIME_EXPIRES</param-name>
+        <param-value>31536000000</param-value>
+    </context-param>
+
     <!-- Context parameters - OmniFaces -->
+    <context-param>
+        <param-name>org.omnifaces.VERSIONED_RESOURCE_HANDLER_VERSION</param-name>
+        <param-value>#{resourceVersion.version}</param-value>
+    </context-param>
     <context-param>
         <param-name>org.omnifaces.COMBINED_RESOURCE_HANDLER_DISABLED</param-name>
         <param-value>#{facesContext.application.projectStage eq 'Development'}</param-value>
@@ -129,15 +158,10 @@
         <listener-class>org.apache.myfaces.webapp.StartupServletContextListener</listener-class>
     </listener>
 
-    <!-- UTF-8 Encoding filter over the default ISO-8859-1. -->
-    <filter>
-        <filter-name>CharacterEncodingFilter</filter-name>
-        <filter-class>org.omnifaces.filter.CharacterEncodingFilter</filter-class>
-    </filter>
-    <filter-mapping>
-        <filter-name>CharacterEncodingFilter</filter-name>
-        <url-pattern>/*</url-pattern>
-    </filter-mapping>
+    <!-- Decode request bodies as UTF-8 (Servlet 4.0+). Replaces OmniFaces' CharacterEncodingFilter, which is being
+         deprecated (omnifaces/omnifaces#1044). Quarkus already defaults to UTF-8 (quarkus.servlet.default-charset);
+         this states it explicitly. -->
+    <request-character-encoding>UTF-8</request-character-encoding>
 
     <error-page>
         <exception-type>java.lang.Throwable</exception-type>

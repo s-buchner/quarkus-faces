@@ -19,22 +19,24 @@
         <navigation-handler>org.primefaces.application.DialogNavigationHandler</navigation-handler>
         <view-handler>org.primefaces.application.DialogViewHandler</view-handler>
         <system-event-listener>
-            <system-event-listener-class>org.primefaces.extensions.application.PrimeFacesScriptProcessor
-            </system-event-listener-class>
-            <system-event-class>jakarta.faces.event.PostAddToViewEvent</system-event-class>
-            <source-class>jakarta.faces.component.UIViewRoot</source-class>
-        </system-event-listener>
-        <system-event-listener>
             <system-event-listener-class>org.primefaces.showcase.util.ShowcaseSystemEventListener
             </system-event-listener-class>
             <system-event-class>jakarta.faces.event.PostConstructApplicationEvent</system-event-class>
             <source-class>jakarta.faces.application.Application</source-class>
+        </system-event-listener>
+        <!-- PrimeFaces.settings, init scripts and locale, instead of the HeadRenderer of PrimeFaces (see render-kit) -->
+        <system-event-listener>
+            <system-event-listener-class>org.primefaces.extensions.application.PrimeFacesScriptProcessor</system-event-listener-class>
+            <system-event-class>jakarta.faces.event.PostAddToViewEvent</system-event-class>
+            <source-class>jakarta.faces.component.UIViewRoot</source-class>
         </system-event-listener>
         <locale-config>
             <default-locale>en</default-locale>
         </locale-config>
         <resource-handler>org.omnifaces.resourcehandler.CombinedResourceHandler</resource-handler>
         <resource-handler>org.omnifaces.resourcehandler.CDNResourceHandler</resource-handler>
+        <!-- appends v=#{resourceVersion.version} to resource URLs without a version, for the 1 year browser cache (web.xml) -->
+        <resource-handler>org.omnifaces.resourcehandler.VersionedResourceHandler</resource-handler>
         <el-resolver>org.primefaces.application.exceptionhandler.PrimeExceptionHandlerELResolver</el-resolver>
         <resource-bundle>
             <base-name>build</base-name>
@@ -44,16 +46,16 @@
 
     <lifecycle>
         <phase-listener>org.primefaces.component.lifecycle.LifecyclePhaseListener</phase-listener>
-        <phase-listener>org.primefaces.extensions.application.PrimeFacesResourceProcessor</phase-listener>
         <phase-listener>org.primefaces.showcase.util.MultiPageMessagesSupport</phase-listener>
+        <!-- theme.css, instead of the HeadRenderer of PrimeFaces (see render-kit) -->
+        <phase-listener>org.primefaces.extensions.application.PrimeFacesResourceProcessor</phase-listener>
     </lifecycle>
 
-    <factory>
-        <exception-handler-factory>org.primefaces.application.exceptionhandler.PrimeExceptionHandlerFactory
-        </exception-handler-factory>
-        <client-window-factory>org.primefaces.clientwindow.PrimeClientWindowFactory</client-window-factory>
-    </factory>
-
+    <!--
+        Replaces the HeadRenderer of PrimeFaces, so the CombinedResourceHandler can combine the theme and the locale too.
+        Its resources and settings are added by the two PrimeFaces Extensions processors above, theme.js of the theme
+        configurator by template/head.xhtml. The facets first/middle/last of h:head are not rendered anymore.
+    -->
     <render-kit>
         <renderer>
             <component-family>jakarta.faces.Output</component-family>
@@ -61,5 +63,11 @@
             <renderer-class>org.apache.myfaces.renderkit.html.HtmlHeadRenderer</renderer-class>
         </renderer>
     </render-kit>
+
+    <factory>
+        <exception-handler-factory>org.primefaces.application.exceptionhandler.PrimeExceptionHandlerFactory
+        </exception-handler-factory>
+        <client-window-factory>org.primefaces.clientwindow.PrimeClientWindowFactory</client-window-factory>
+    </factory>
 
 </faces-config>

@@ -1,7 +1,7 @@
 /*
  * The MIT License
  *
- * Copyright (c) 2009-2024 PrimeTek Informatics
+ * Copyright (c) 2009-2026 PrimeFaces
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -25,8 +25,8 @@ package org.primefaces.showcase.domain;
 
 import io.quarkus.runtime.annotations.RegisterForReflection;
 
-@RegisterForReflection
-public class Movie {
+@RegisterForReflection(serialization = true)
+public class Movie implements java.io.Serializable {
 
     private String movie;
     private String directedBy;
